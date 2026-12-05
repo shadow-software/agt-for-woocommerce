@@ -19,7 +19,7 @@ separate project.
 - [x] Family GitHub README (OG logo, About Shadow Software, Also by)
 - [x] `languages/agt-sync-for-woocommerce.pot`
 - [x] CI: lint, stan, test, Plugin Check workflows
-- [x] Runtime Composer dep: `shadow-software/agt-php-sdk` ^3.10 on Packagist
+- [x] Runtime Composer dep: `americanguntrader/sdk` ^3.10 on AGT Composer registry
 - [x] `composer.json` shipped alongside `vendor/`
 - [x] OAuth `redirect_uri` single-encoded (RFC 6749)
 - [x] ABSPATH guards on silence `index.php` files
@@ -46,31 +46,18 @@ The How-to admin screen also points reviewers at support@shadowsoftware.com.
 - [x] AGT sync is product/catalogue-only; it does not update WordPress user identity fields or administer the site remotely.
 - [x] WordPress.org review findings and preventive actions recorded in `docs/INCIDENTS/2026-09-28-wporg-review-hardening.md`.
 
-## Still blocking submission
+## Published
 
-1. **SVN access** — the laptop publisher uses `000-creds/.env.wordpress.org`
-   (or `SVN_USERNAME` / `SVN_PASSWORD`); the GitHub workflow remains available
-   but is not the laptop release path.
-2. **Confirm AGT marketing pages in a normal browser** (Cloudflare may 403 bots):
-   - `/integrations/woocommerce`
-   - `/privacy-policy`, `/terms-of-service`
-   - `/settings/ai-assistant` (must exist for connected dealers)
+First SVN release landed **2026-12-04**: `agt-sync-for-woocommerce` **1.0.6**
+(trunk + `tags/1.0.6` + assets). Directory:
+https://wordpress.org/plugins/agt-sync-for-woocommerce/
 
-Sandbox login verified 2026-08-02 (302 → `/dashboard`).
-
-## How to submit
-
-1. Tag matching the current `Stable tag` / header / `AGT_SYNC_VERSION` (`1.0.6`).
-2. Run the local release-layout Plugin Check gate and confirm it is green.
-3. With SVN secrets set, the tag push deploys to
-   `plugins.svn.wordpress.org/agt-sync-for-woocommerce`.
-4. Include the sandbox credentials from `000-creds/.env.plugin-sandboxes` in the
-   private review notes.
-
-The laptop SVN publisher is available for the first approved release and later
-updates:
+Later updates (same laptop publisher):
 
 ```bash
-DRY_RUN=1 bash scripts/deploy-wporg-svn.sh 1.0.6
-bash scripts/deploy-wporg-svn.sh 1.0.6
+DRY_RUN=1 bash scripts/deploy-wporg-svn.sh <version>
+bash scripts/deploy-wporg-svn.sh <version>
 ```
+
+Credentials: `SVN_USERNAME` / `SVN_PASSWORD`, or `SVN_CREDENTIALS_FILE`
+(legacy laptop path was `000-creds/.env.wordpress.org` — migrate to Vaultwarden).

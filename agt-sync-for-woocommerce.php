@@ -42,7 +42,7 @@ if ( ! defined( 'AGT_SYNC_API_BASE' ) ) {
 }
 
 /*
- * Runtime Composer dependencies (shadow-software/agt-php-sdk and Guzzle) ship in
+ * Runtime Composer dependencies (americanguntrader/sdk and Guzzle) ship in
  * vendor/ in the installable ZIP. Build runs `composer install --no-dev`.
  */
 $agt_sync_autoload = AGT_SYNC_PATH . 'vendor/autoload.php';

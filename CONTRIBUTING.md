@@ -12,10 +12,10 @@ on an approach before the code exists than after.
 
 ## Getting set up
 
-The plugin requires **`shadow-software/agt-php-sdk`** at runtime (OpenAPI-
-generated dealer API client). Until that package is on Packagist, `composer.json`
-is on Packagist. For private SDK worktrees only, create a local `auth.json` (gitignored) with a
-GitHub token that can read `shadow-software/agt-php-sdk`:
+The plugin requires **`americanguntrader/sdk`** at runtime (OpenAPI-
+generated dealer API client). Until that package is on AGT Composer registry, `composer.json`
+is on AGT Composer registry. For private SDK worktrees only, create a local `auth.json` (gitignored) with a
+GitHub token that can read `americanguntrader/sdk`:
 
 ```json
 { "github-oauth": { "github.com": "ghp_…" } }
@@ -45,7 +45,7 @@ Every change has to pass, and CI enforces all of it:
 | Plugin Check | The official WordPress.org check, at its strictest — experimental checks on, and both low-severity errors *and* warnings fail the build |
 
 The installable ZIP ships **runtime** Composer dependencies (`vendor/`, including
-`shadow-software/agt-php-sdk`). Dev tooling stays out of the release. Sync still
+`americanguntrader/sdk`). Dev tooling stays out of the release. Sync still
 runs through the hand-rolled `AgtSync\Api\Client` today; new API surface should
 go through `AgtSync\Api\SdkFactory` so the cut-over to the SDK is mechanical.
 
@@ -55,7 +55,7 @@ go through `AgtSync\Api\SdkFactory` so the cut-over to the SDK is mechanical.
 - Escape at the point of output, sanitize at the point of input, and check a nonce
   *and* a capability on every action. No exceptions.
 - Prefer the generated SDK (`SdkFactory`) for new dealer-API calls. The legacy
-  Dealer HTTP uses the Packagist SDK (Guzzle). Prefer `SdkFactory` for typed account/listing calls.
+  Dealer HTTP uses the AGT Composer registry SDK (Guzzle). Prefer `SdkFactory` for typed account/listing calls.
 - Every user-facing string translatable, with the `agt-sync-for-woocommerce` text
   domain.
 - Never log a token. `Logger` redacts them, but do not rely on it.

@@ -2,7 +2,7 @@
 /**
  * The American Gun Trader API client.
  *
- * Transport is the Packagist SDK (shadow-software/agt-php-sdk → Guzzle), not
+ * Transport is the first-party Composer registry SDK (americanguntrader/sdk → Guzzle), not
  * wp_remote_*. Token refresh, rate limiting, and ApiException mapping stay here
  * so the sync engine keeps its existing contract.
  *
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Every call to American Gun Trader goes through here.
  *
- * Uses the Packagist SDK's Guzzle client (never raw cURL), refreshes the access
+ * Uses the first-party Composer registry SDK's Guzzle client (never raw cURL), refreshes the access
  * token when it has expired, honours the server's rate limit, and turns a
  * failure into an ApiException the sync engine can reason about.
  */

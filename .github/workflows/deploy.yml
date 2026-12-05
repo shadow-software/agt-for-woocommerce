@@ -16,7 +16,7 @@ on:
         required: false
         type: string
       sdk_version:
-        description: 'agt-php-sdk version to pick up (bump job only), e.g. 0.2.9'
+        description: 'americanguntrader/sdk version to pick up (bump job only), e.g. 3.21.0'
         required: false
         type: string
       run_live_smoke:
@@ -61,8 +61,8 @@ jobs:
         run: |
           set -euo pipefail
           package="${{ github.event.client_payload.package }}"
-          if [ -n "$package" ] && [ "$package" != "shadow-software/agt-php-sdk" ]; then
-            echo "::notice::sdk-updated dispatch was for ${package}, not agt-php-sdk — nothing for this repo to do."
+          if [ -n "$package" ] && [ "$package" != "americanguntrader/sdk" ] && [ "$package" != "shadow-software/agt-php-sdk" ]; then
+            echo "::notice::sdk-updated dispatch was for ${package}, not americanguntrader/sdk — nothing for this repo to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -74,58 +74,43 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Record the currently locked agt-php-sdk version
+      - name: Record the currently locked americanguntrader/sdk version
         id: before
         if: steps.sdk.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          before="$(jq -r '.packages[] | select(.name=="shadow-software/agt-php-sdk") | .version' composer.lock)"
-          echo "version=${before}" >> "$GITHUB_OUTPUT"
+          before="$(jq -r '.packages[] | select(.name=="americanguntrader/sdk") | .version' composer.lock 2>/dev/null || true)"
+          echo "version=${before:-none}" >> "$GITHUB_OUTPUT"
 
-      - name: Update the agt-php-sdk Composer dependency
+      - name: Refresh packages/sdk from americanguntrader.com and composer update
         if: steps.sdk.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ secrets.SDK_RELEASE_TOKEN }}
           SDK_VERSION: ${{ steps.sdk.outputs.version }}
         run: |
           set -euo pipefail
-          if [ -n "$GH_TOKEN" ]; then
-            composer config --global github-oauth.github.com "$GH_TOKEN"
-          fi
-          IFS='.' read -r major minor _patch <<< "$SDK_VERSION"
-          if [ "$major" = "0" ]; then
-            constraint="^${major}.${minor}"
-          else
-            constraint="^${major}.0"
-          fi
-          composer require "shadow-software/agt-php-sdk:${constraint}" --no-update --no-interaction
-          locked_version=""
-          for attempt in 1 2 3 4 5; do
-            composer update shadow-software/agt-php-sdk --no-interaction --no-progress --with-all-dependencies
-            locked_version="$(jq -r '.packages[] | select(.name=="shadow-software/agt-php-sdk") | .version' composer.lock)"
-            if [ "$locked_version" = "$SDK_VERSION" ]; then
-              break
-            fi
-            echo "Attempt ${attempt}: composer resolved ${locked_version:-<none>}, waiting for Packagist to index ${SDK_VERSION}..."
-            sleep 15
-          done
-          if [ "$locked_version" != "$SDK_VERSION" ]; then
-            echo "::warning::Composer never resolved exactly ${SDK_VERSION} (got '${locked_version:-<none>}') after 5 attempts."
-          fi
+          zip_url="https://americanguntrader.com/download/sdk/php/v${SDK_VERSION}.zip"
+          tmp="$(mktemp -d)"
+          curl -fsSL "$zip_url" -o "$tmp/sdk.zip"
+          rm -rf packages/sdk
+          mkdir -p packages/sdk
+          unzip -q "$tmp/sdk.zip" -d packages/sdk
+          composer update americanguntrader/sdk --no-interaction --no-progress --with-all-dependencies
+          locked_version="$(jq -r '.packages[] | select(.name=="americanguntrader/sdk") | .version' composer.lock)"
+          echo "Locked americanguntrader/sdk@${locked_version}"
 
       - name: Stop here if the locked SDK version didn't actually change
         id: diff
         if: steps.sdk.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          after="$(jq -r '.packages[] | select(.name=="shadow-software/agt-php-sdk") | .version' composer.lock)"
+          after="$(jq -r '.packages[] | select(.name=="americanguntrader/sdk") | .version' composer.lock)"
           if [ "${{ steps.before.outputs.version }}" = "$after" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "agt-php-sdk is already locked at ${after} — nothing to release."
-            git checkout -- composer.json composer.lock
+            echo "americanguntrader/sdk is already locked at ${after} — nothing to release."
+            git checkout -- composer.json composer.lock packages/sdk || true
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "agt-php-sdk ${{ steps.before.outputs.version }} -> ${after}"
+            echo "americanguntrader/sdk ${{ steps.before.outputs.version }} -> ${after}"
           fi
 
       - name: Bump the plugin version (patch)
@@ -139,10 +124,10 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          git config user.name "sdk-dispatch-bot"
-          git config user.email "noreply@shadowsoftware.com"
-          git add composer.json composer.lock agt-sync-for-woocommerce.php readme.txt
-          git commit -m "chore: bump agt-php-sdk to ${{ steps.sdk.outputs.version }}, release ${{ steps.bump.outputs.version }}"
+          git config user.name "sdk-bump-bot"
+          git config user.email "noreply@americanguntrader.com"
+          git add composer.json composer.lock packages/sdk agt-sync-for-woocommerce.php readme.txt
+          git commit -m "chore: bump americanguntrader/sdk to ${{ steps.sdk.outputs.version }}, release ${{ steps.bump.outputs.version }}"
           git tag "${{ steps.bump.outputs.version }}"
           git push origin HEAD "${{ steps.bump.outputs.version }}"
 

@@ -2,8 +2,8 @@
 /**
  * Builds a configured AGT PHP SDK client from the store's OAuth token.
  *
- * All dealer API traffic goes through {@see Client}, which uses the Packagist
- * package shadow-software/agt-php-sdk (Guzzle + generated Api classes).
+ * All dealer API traffic goes through {@see Client}, which uses the first-party Composer registry
+ * package americanguntrader/sdk (Guzzle + generated Api classes).
  *
  * @package AgtSync
  */
@@ -11,9 +11,9 @@
 namespace AgtSync\Api;
 
 use AgtSync\Auth\Credentials;
-use ShadowSoftware\Agt\Api\DealerAccountApi;
-use ShadowSoftware\Agt\Api\DealerListingApi;
-use ShadowSoftware\Agt\Configuration;
+use AmericanGunTrader\Sdk\Api\DealerAccountApi;
+use AmericanGunTrader\Sdk\Api\DealerListingApi;
+use AmericanGunTrader\Sdk\Configuration;
 
 defined( 'ABSPATH' ) || exit;
 

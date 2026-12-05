@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/shadow-software/agt-for-woocommerce/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/shadow-software/agt-for-woocommerce?style=flat-square&color=d9a441"></a>
-  <a href="https://packagist.org/packages/shadow-software/agt-php-sdk"><img alt="SDK" src="https://img.shields.io/packagist/v/shadow-software/agt-php-sdk?label=agt-php-sdk&style=flat-square"></a>
+  <a href="https://americanguntrader.com/docs/dealer-api"><img alt="SDK" src="https://img.shields.io/packagist/v/americanguntrader/sdk?label=agt-php-sdk&style=flat-square"></a>
   <img alt="WordPress" src="https://img.shields.io/badge/WordPress-6.4%2B-21759b?style=flat-square">
   <img alt="WooCommerce" src="https://img.shields.io/badge/WooCommerce-8.2%2B-96588a?style=flat-square">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-8.1%2B-777bb4?style=flat-square">
@@ -28,7 +28,7 @@
   &nbsp;·&nbsp;
   <a href="https://www.npmjs.com/package/@shadow-software/agt-sdk">TypeScript SDK</a>
   &nbsp;·&nbsp;
-  <a href="https://packagist.org/packages/shadow-software/agt-php-sdk">PHP SDK</a>
+  <a href="https://americanguntrader.com/docs/dealer-api">PHP SDK</a>
 </p>
 
 <p align="center">
@@ -111,7 +111,7 @@ is how these plugins destroy a merchant's data.
 
 ```
 Auth/         OAuth 2.0 + PKCE, dynamic registration, token store
-Api/          Packagist agt-php-sdk (Guzzle) + SdkFactory, multipart, token bucket
+Api/          AGT Composer registry agt-php-sdk (Guzzle) + SdkFactory, multipart, token bucket
 Sync/         Mapper (WC -> AGT), Pusher, Puller, Queue, LinkMap
 Taxonomy/     Cached AGT categories/manufacturers/calibers
 Admin/        Settings, category mapping, product meta box, notices
@@ -181,14 +181,14 @@ What is received: the status of your own listings — live, pending, sold or rem
 3. Make sure WooCommerce is active, then go to **WooCommerce → Settings →
    AGT Sync** (or the plugin's settings entry) and click **Connect**.
 
-The distributed ZIP includes `vendor/` (`shadow-software/agt-php-sdk` from
-Packagist). See [docs/SUBMISSION.md](docs/SUBMISSION.md) for WordPress.org status.
+The distributed ZIP includes `vendor/` (`americanguntrader/sdk` from
+AGT Composer registry). See [docs/SUBMISSION.md](docs/SUBMISSION.md) for WordPress.org status.
 
 ## Development
 
 Runtime API client:
-[`shadow-software/agt-php-sdk`](https://packagist.org/packages/shadow-software/agt-php-sdk)
-(`^0.2` on Packagist).
+[`americanguntrader/sdk`](https://americanguntrader.com/docs/dealer-api)
+(`^0.2` on AGT Composer registry).
 
 ```bash
 composer install
@@ -251,7 +251,7 @@ respective owners; this plugin is an independent, unofficial integration.
 | [americanguntrader.com](https://americanguntrader.com) | Marketplace & dealer accounts |
 | [Dealer API docs](https://americanguntrader.com/docs/dealer-api) | API reference & OpenAPI spec |
 | [`@shadow-software/agt-sdk`](https://www.npmjs.com/package/@shadow-software/agt-sdk) | TypeScript SDK (npm) |
-| [`shadow-software/agt-php-sdk`](https://packagist.org/packages/shadow-software/agt-php-sdk) | PHP SDK (Packagist) |
+| [`americanguntrader/sdk`](https://americanguntrader.com/docs/dealer-api) | PHP SDK (AGT Composer registry) |
 
 <p align="center">
   <sub><a href="https://shadowsoftware.com/">shadowsoftware.com</a> · GPL-2.0-or-later · © 2026 Shadow Software LLC</sub>

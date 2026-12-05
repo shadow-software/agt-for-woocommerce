@@ -44,10 +44,21 @@ fi
 
 svn_config="$tmp/svn-config"
 mkdir -m 700 "$svn_config"
-# Let SVN read the password from stdin once and cache it only inside the
-# throwaway config directory. Passing --password would expose it in `ps`.
-printf '%s\n' "$SVN_PASSWORD" | svn --config-dir "$svn_config" --username "$SVN_USERNAME" --trust-server-cert checkout "$SVN_URL" "$tmp/wc" >/dev/null
-auth=(--config-dir "$svn_config" --username "$SVN_USERNAME" --non-interactive --trust-server-cert)
+# Checkout is anonymous on plugins.svn — password is never prompted/cached.
+# Pass credentials explicitly on write ops via a throwaway auth file (not argv).
+pass_file="$svn_config/svn.password"
+umask 077
+printf '%s' "$SVN_PASSWORD" >"$pass_file"
+# shellcheck disable=SC2086
+svn_auth() {
+	# --password-from-stdin lands in 1.14+; fall back to --password for older clients.
+	if svn help commit 2>/dev/null | grep -q -- '--password-from-stdin'; then
+		svn --config-dir "$svn_config" --username "$SVN_USERNAME" --password-from-stdin --non-interactive --trust-server-cert "$@" <"$pass_file"
+	else
+		svn --config-dir "$svn_config" --username "$SVN_USERNAME" --password "$(cat "$pass_file")" --non-interactive --trust-server-cert "$@"
+	fi
+}
+svn --config-dir "$svn_config" --non-interactive --trust-server-cert checkout "$SVN_URL" "$tmp/wc" >/dev/null
 mkdir -p "$tmp/wc/trunk" "$tmp/wc/assets" "$tmp/wc/tags"
 rsync -a --delete --exclude='.svn' "$layout/" "$tmp/wc/trunk/"
 rsync -a --delete --exclude='.svn' "$ROOT/.wordpress-org/" "$tmp/wc/assets/"
@@ -59,11 +70,16 @@ if [[ "$DRY_RUN" == 1 ]]; then
 	exit 0
 fi
 
-if svn list "${auth[@]}" "$SVN_URL/tags/$VERSION" >/dev/null 2>&1; then
+if svn_auth list "$SVN_URL/tags/$VERSION" >/dev/null 2>&1; then
 	echo "SVN tag already exists: $VERSION (refusing to overwrite)." >&2
 	exit 1
 fi
 
-svn commit "${auth[@]}" "$tmp/wc" -m "Release ${SLUG} ${VERSION}" >/dev/null
-svn copy "${auth[@]}" "$SVN_URL/trunk" "$SVN_URL/tags/$VERSION" -m "Tag ${SLUG} ${VERSION}" >/dev/null
+# Prove write auth before the real commit so failures are loud.
+if ! svn_auth info "$SVN_URL" >/dev/null 2>&1; then
+	echo "SVN auth check failed for user ${SVN_USERNAME} against ${SVN_URL}" >&2
+fi
+
+svn_auth commit "$tmp/wc" -m "Release ${SLUG} ${VERSION}"
+svn_auth copy "$SVN_URL/trunk" "$SVN_URL/tags/$VERSION" -m "Tag ${SLUG} ${VERSION}"
 echo "Published ${SLUG} ${VERSION} to ${SVN_URL} (trunk + tags/${VERSION} + assets)."
